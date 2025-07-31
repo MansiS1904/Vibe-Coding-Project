@@ -1,0 +1,286 @@
+<div class="edit-user-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">✏️ Edit User</h1>
+      <p class="page-subtitle" *ngIf="currentUser">
+        Modify details for {{ currentUser.firstName }} {{ currentUser.lastName }}
+      </p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="cancel()">
+        ← Back to Users
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading user details...</p>
+  </div>
+
+  <!-- Messages -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Edit User Form -->
+  <div class="form-section" *ngIf="!isLoading && currentUser">
+    <!-- User Info Card -->
+    <div class="user-info-card">
+      <div class="card">
+        <div class="card-header">
+          <h3>📋 Current User Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="user-summary">
+            <div class="user-avatar">
+              {{ currentUser.firstName[0] }}{{ currentUser.lastName[0] }}
+            </div>
+            <div class="user-details">
+              <h4>{{ currentUser.firstName }} {{ currentUser.lastName }}</h4>
+              <p>{{ '@' + currentUser.username }} • {{ currentUser.email }}</p>
+              <div class="user-meta">
+                <span class="badge" [class]="'role-' + currentUser.role">
+                  {{ getRoleDisplayName(currentUser.role) }}
+                </span>
+                <span class="badge" [class]="currentUser.isActive ? 'status-active' : 'status-inactive'">
+                  {{ currentUser.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+            </div>
+            <div class="user-dates">
+              <div class="date-item">
+                <strong>Created:</strong>
+                <span>{{ formatDate(currentUser.createdAt) }}</span>
+              </div>
+              <div class="date-item" *ngIf="currentUser.lastLogin">
+                <strong>Last Login:</strong>
+                <span>{{ formatDateTime(currentUser.lastLogin) }}</span>
+              </div>
+              <div class="date-item" *ngIf="!currentUser.lastLogin">
+                <strong>Last Login:</strong>
+                <span>Never</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="card">
+      <div class="card-header">
+        <h2>👤 Edit User Information</h2>
+        <p>Update the user details below</p>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form">
+          <div class="form-grid">
+            <!-- Username -->
+            <div class="form-group">
+              <label for="username" class="form-label required">Username</label>
+              <input
+                type="text"
+                id="username"
+                formControlName="username"
+                class="form-control"
+                [class.error]="getFieldError('username')"
+                placeholder="Enter username"
+              />
+              <div class="field-hint">
+                Username must be unique and contain only letters, numbers, and underscores
+              </div>
+              <div class="error-message" *ngIf="getFieldError('username')">
+                {{ getFieldError('username') }}
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label for="email" class="form-label required">Email Address</label>
+              <input
+                type="email"
+                id="email"
+                formControlName="email"
+                class="form-control"
+                [class.error]="getFieldError('email')"
+                placeholder="Enter email address"
+              />
+              <div class="field-hint">
+                A valid email address for account notifications
+              </div>
+              <div class="error-message" *ngIf="getFieldError('email')">
+                {{ getFieldError('email') }}
+              </div>
+            </div>
+
+            <!-- First Name -->
+            <div class="form-group">
+              <label for="firstName" class="form-label required">First Name</label>
+              <input
+                type="text"
+                id="firstName"
+                formControlName="firstName"
+                class="form-control"
+                [class.error]="getFieldError('firstName')"
+                placeholder="Enter first name"
+              />
+              <div class="error-message" *ngIf="getFieldError('firstName')">
+                {{ getFieldError('firstName') }}
+              </div>
+            </div>
+
+            <!-- Last Name -->
+            <div class="form-group">
+              <label for="lastName" class="form-label required">Last Name</label>
+              <input
+                type="text"
+                id="lastName"
+                formControlName="lastName"
+                class="form-control"
+                [class.error]="getFieldError('lastName')"
+                placeholder="Enter last name"
+              />
+              <div class="error-message" *ngIf="getFieldError('lastName')">
+                {{ getFieldError('lastName') }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Role Selection -->
+          <div class="role-section" *ngIf="canEditRole()">
+            <h3 class="section-title">🔐 User Role & Permissions</h3>
+            <p class="section-subtitle">
+              Update the user's role and access permissions
+            </p>
+            
+            <div class="role-options">
+              <div 
+                *ngFor="let role of userRoles" 
+                class="role-option"
+                [class.selected]="userForm.get('role')?.value === role"
+                (click)="userForm.patchValue({ role: role })"
+              >
+                <div class="role-header">
+                  <input
+                    type="radio"
+                    [id]="'role-' + role"
+                    formControlName="role"
+                    [value]="role"
+                    class="role-radio"
+                  />
+                  <label [for]="'role-' + role" class="role-label">
+                    <span class="role-icon">
+                      {{ role === 'admin' ? '👑' : role === 'moderator' ? '🛡️' : '👤' }}
+                    </span>
+                    <span class="role-name">{{ getRoleDisplayName(role) }}</span>
+                  </label>
+                </div>
+                <div class="role-description">
+                  {{ getRoleDescription(role) }}
+                </div>
+              </div>
+            </div>
+            
+            <div class="error-message" *ngIf="getFieldError('role')">
+              {{ getFieldError('role') }}
+            </div>
+          </div>
+
+          <!-- Read-only Role Display -->
+          <div class="role-readonly-section" *ngIf="!canEditRole()">
+            <h3 class="section-title">🔐 User Role</h3>
+            <p class="section-subtitle">
+              You don't have permission to modify this user's role
+            </p>
+            <div class="readonly-role">
+              <span class="role-icon">
+                {{ currentUser.role === 'admin' ? '👑' : currentUser.role === 'moderator' ? '🛡️' : '👤' }}
+              </span>
+              <span class="role-name">{{ getRoleDisplayName(currentUser.role) }}</span>
+              <span class="role-description">{{ getRoleDescription(currentUser.role) }}</span>
+            </div>
+          </div>
+
+          <!-- Account Status -->
+          <div class="status-section" *ngIf="canDeactivate()">
+            <h3 class="section-title">⚡ Account Status</h3>
+            <p class="section-subtitle">
+              Control whether this user account is active or deactivated
+            </p>
+            
+            <div class="status-toggle">
+              <label class="toggle-label">
+                <input
+                  type="checkbox"
+                  formControlName="isActive"
+                  class="toggle-input"
+                />
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">
+                  {{ userForm.get('isActive')?.value ? 'Account Active' : 'Account Deactivated' }}
+                </span>
+              </label>
+              <div class="status-description">
+                {{ userForm.get('isActive')?.value 
+                  ? 'User can log in and access the system' 
+                  : 'User cannot log in or access the system' }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Read-only Status Display -->
+          <div class="status-readonly-section" *ngIf="!canDeactivate()">
+            <h3 class="section-title">⚡ Account Status</h3>
+            <p class="section-subtitle">
+              {{ currentUser.role === 'admin' ? 'Admin accounts cannot be deactivated' : 'You cannot modify your own account status' }}
+            </p>
+            <div class="readonly-status">
+              <span class="badge" [class]="currentUser.isActive ? 'status-active' : 'status-inactive'">
+                {{ currentUser.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <button 
+              type="button" 
+              class="btn btn-outline" 
+              (click)="resetForm()"
+              [disabled]="isSaving"
+            >
+              🔄 Reset Changes
+            </button>
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              (click)="cancel()"
+              [disabled]="isSaving"
+            >
+              Cancel
+            </button>
+            <button 
+              type="submit" 
+              class="btn btn-primary submit-btn"
+              [disabled]="isSaving || userForm.invalid"
+            >
+              <span *ngIf="!isSaving">
+                💾 Save Changes
+              </span>
+              <span *ngIf="isSaving" class="loading-content">
+                <div class="spinner"></div>
+                Saving Changes...
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div> 

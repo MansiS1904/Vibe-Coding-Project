@@ -1,0 +1,249 @@
+<div class="user-list-container">
+  <!-- Header -->
+  <div class="page-header">
+    <h1 class="page-title">👥 User Management</h1>
+    <p class="page-subtitle">
+      Manage user accounts, roles, and permissions
+    </p>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="refreshData()" [disabled]="isLoading">
+        🔄 Refresh
+      </button>
+      <a routerLink="/users/add" class="btn btn-primary" *ngIf="canManageUsers">
+        ➕ Add User
+      </a>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading users...</p>
+  </div>
+
+  <!-- Messages -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Search and Filters -->
+  <div class="filters-section" *ngIf="!isLoading">
+    <div class="card">
+      <div class="card-header">
+        <h3>🔍 Search & Filter Users</h3>
+        <button class="btn btn-outline clear-btn" (click)="clearFilters()">
+          Clear Filters
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="filters-grid">
+          <!-- Search -->
+          <div class="filter-group">
+            <label class="form-label">Search</label>
+            <input
+              type="text"
+              [formControl]="searchControl"
+              class="form-control"
+              placeholder="Search by name, email, or username..."
+            />
+          </div>
+
+          <!-- Role Filter -->
+          <div class="filter-group">
+            <label class="form-label">Filter by Role</label>
+            <select [formControl]="roleFilter" class="form-control">
+              <option value="all">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="moderator">Moderator</option>
+              <option value="user">User</option>
+            </select>
+          </div>
+
+          <!-- Status Filter -->
+          <div class="filter-group">
+            <label class="form-label">Filter by Status</label>
+            <select [formControl]="statusFilter" class="form-control">
+              <option value="all">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Results Summary -->
+        <div class="results-summary">
+          Showing {{ paginatedUsers.length }} of {{ filteredUsers.length }} users
+          <span *ngIf="filteredUsers.length !== users.length">
+            (filtered from {{ users.length }} total)
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="table-section" *ngIf="!isLoading">
+    <div class="card">
+      <div class="card-header">
+        <h3>👥 Users List</h3>
+        <span class="user-count">{{ filteredUsers.length }} users</span>
+      </div>
+      <div class="card-body">
+        <!-- Users Table -->
+        <div class="table-container" *ngIf="paginatedUsers.length > 0; else noUsers">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Contact</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th class="actions-col" *ngIf="canManageUsers">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of paginatedUsers" class="user-row">
+                <!-- User Info -->
+                <td class="user-info-cell">
+                  <div class="user-avatar">
+                    {{ user.firstName[0] }}{{ user.lastName[0] }}
+                  </div>
+                  <div class="user-details">
+                    <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+                    <div class="user-username">{{ '@' + user.username }}</div>
+                  </div>
+                </td>
+
+                <!-- Contact -->
+                <td class="contact-cell">
+                  <div class="contact-info">
+                    <div class="user-email">{{ user.email }}</div>
+                    <div class="last-login" *ngIf="user.lastLogin">
+                      Last login: {{ formatDate(user.lastLogin) }}
+                    </div>
+                    <div class="last-login" *ngIf="!user.lastLogin">
+                      Never logged in
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Role -->
+                <td>
+                  <span class="badge" [class]="getRoleBadgeClass(user.role)">
+                    {{ user.role }}
+                  </span>
+                </td>
+
+                <!-- Status -->
+                <td>
+                  <span class="badge" [class]="getStatusBadgeClass(user.isActive)">
+                    {{ user.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+
+                <!-- Created Date -->
+                <td class="date-cell">
+                  {{ formatDate(user.createdAt) }}
+                </td>
+
+                <!-- Actions -->
+                <td class="actions-cell" *ngIf="canManageUsers">
+                  <div class="action-buttons">
+                    <button 
+                      class="btn btn-sm btn-info action-btn" 
+                      (click)="editUser(user.id)"
+                      title="Edit User"
+                    >
+                      ✏️
+                    </button>
+                    <button 
+                      class="btn btn-sm" 
+                      [class]="user.isActive ? 'btn-warning' : 'btn-success'"
+                      (click)="toggleUserStatus(user)"
+                      [title]="user.isActive ? 'Deactivate User' : 'Activate User'"
+                    >
+                      {{ user.isActive ? '⏸️' : '▶️' }}
+                    </button>
+                    <button 
+                      class="btn btn-sm btn-danger action-btn" 
+                      (click)="deleteUser(user)"
+                      *ngIf="canDeleteUsers && user.role !== 'admin'"
+                      title="Delete User"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- No Users State -->
+        <ng-template #noUsers>
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <h3>No Users Found</h3>
+            <p *ngIf="searchControl.value || roleFilter.value !== 'all' || statusFilter.value !== 'all'">
+              Try adjusting your search criteria or filters.
+            </p>
+            <p *ngIf="!searchControl.value && roleFilter.value === 'all' && statusFilter.value === 'all'">
+              No users have been added to the system yet.
+            </p>
+            <div class="empty-actions">
+              <button class="btn btn-outline" (click)="clearFilters()" 
+                      *ngIf="searchControl.value || roleFilter.value !== 'all' || statusFilter.value !== 'all'">
+                Clear Filters
+              </button>
+              <a routerLink="/users/add" class="btn btn-primary" *ngIf="canManageUsers">
+                Add First User
+              </a>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-section" *ngIf="!isLoading && totalPages > 1">
+    <div class="pagination-container">
+      <div class="pagination-info">
+        Page {{ currentPage }} of {{ totalPages }}
+      </div>
+      <div class="pagination-controls">
+        <button 
+          class="btn btn-outline pagination-btn" 
+          (click)="goToPage(currentPage - 1)"
+          [disabled]="currentPage === 1"
+        >
+          ← Previous
+        </button>
+        
+        <button 
+          *ngFor="let page of pageNumbers" 
+          class="btn pagination-btn"
+          [class]="currentPage === page ? 'btn-primary' : 'btn-outline'"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+        
+        <button 
+          class="btn btn-outline pagination-btn" 
+          (click)="goToPage(currentPage + 1)"
+          [disabled]="currentPage === totalPages"
+        >
+          Next →
+        </button>
+      </div>
+      <div class="pagination-size">
+        {{ itemsPerPage }} per page
+      </div>
+    </div>
+  </div>
+</div> 

@@ -1,0 +1,191 @@
+<div class="login-container">
+  <div class="login-card">
+    <!-- Theme Toggle -->
+    <div class="theme-toggle-container">
+      <button class="theme-toggle" (click)="toggleTheme()" [title]="themeService.getToggleThemeName()">
+        {{ themeIcon }}
+      </button>
+    </div>
+
+    <!-- Header -->
+    <div class="login-header">
+      <h1 class="login-title">
+        👥 User Management System
+      </h1>
+      <p class="login-subtitle">
+        {{ showRegisterForm ? 'Create your account' : 'Sign in to your account' }}
+      </p>
+    </div>
+
+    <!-- Error Message -->
+    <div class="alert alert-danger" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <!-- Username -->
+      <div class="form-group">
+        <label for="username" class="form-label">Username</label>
+        <input
+          type="text"
+          id="username"
+          formControlName="username"
+          class="form-control"
+          [class.error]="getFieldError('username')"
+          placeholder="Enter your username"
+        />
+        <div class="error-message" *ngIf="getFieldError('username')">
+          {{ getFieldError('username') }}
+        </div>
+      </div>
+
+      <!-- Register Fields -->
+      <ng-container *ngIf="showRegisterForm">
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email" class="form-label">Email</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            class="form-control"
+            [class.error]="getFieldError('email')"
+            placeholder="Enter your email"
+          />
+          <div class="error-message" *ngIf="getFieldError('email')">
+            {{ getFieldError('email') }}
+          </div>
+        </div>
+
+        <!-- First Name -->
+        <div class="form-group">
+          <label for="firstName" class="form-label">First Name</label>
+          <input
+            type="text"
+            id="firstName"
+            formControlName="firstName"
+            class="form-control"
+            [class.error]="getFieldError('firstName')"
+            placeholder="Enter your first name"
+          />
+          <div class="error-message" *ngIf="getFieldError('firstName')">
+            {{ getFieldError('firstName') }}
+          </div>
+        </div>
+
+        <!-- Last Name -->
+        <div class="form-group">
+          <label for="lastName" class="form-label">Last Name</label>
+          <input
+            type="text"
+            id="lastName"
+            formControlName="lastName"
+            class="form-control"
+            [class.error]="getFieldError('lastName')"
+            placeholder="Enter your last name"
+          />
+          <div class="error-message" *ngIf="getFieldError('lastName')">
+            {{ getFieldError('lastName') }}
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          class="form-control"
+          [class.error]="getFieldError('password')"
+          placeholder="Enter your password"
+        />
+        <div class="error-message" *ngIf="getFieldError('password')">
+          {{ getFieldError('password') }}
+        </div>
+      </div>
+
+      <!-- Confirm Password (Register only) -->
+      <div class="form-group" *ngIf="showRegisterForm">
+        <label for="confirmPassword" class="form-label">Confirm Password</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          formControlName="confirmPassword"
+          class="form-control"
+          [class.error]="getFieldError('confirmPassword')"
+          placeholder="Confirm your password"
+        />
+        <div class="error-message" *ngIf="getFieldError('confirmPassword')">
+          {{ getFieldError('confirmPassword') }}
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="btn btn-primary login-btn"
+        [disabled]="isLoading"
+      >
+        <span *ngIf="!isLoading">
+          {{ showRegisterForm ? '🚀 Create Account' : '🔐 Sign In' }}
+        </span>
+        <span *ngIf="isLoading" class="loading-text">
+          <div class="spinner"></div>
+          {{ showRegisterForm ? 'Creating Account...' : 'Signing In...' }}
+        </span>
+      </button>
+    </form>
+
+    <!-- Toggle Form -->
+    <div class="form-toggle">
+      <p>
+        {{ showRegisterForm ? 'Already have an account?' : "Don't have an account?" }}
+        <button type="button" class="link-btn" (click)="toggleForm()">
+          {{ showRegisterForm ? 'Sign In' : 'Create Account' }}
+        </button>
+      </p>
+    </div>
+
+    <!-- Demo Credentials (Login only) -->
+    <div class="demo-section" *ngIf="!showRegisterForm">
+      <h3 class="demo-title">🎮 Demo Accounts</h3>
+      <p class="demo-subtitle">Try the application with different user roles:</p>
+      
+      <div class="demo-buttons">
+        <button 
+          type="button" 
+          class="btn btn-outline demo-btn" 
+          (click)="loginAsAdmin()"
+          [disabled]="isLoading"
+        >
+          👑 Admin User
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-outline demo-btn" 
+          (click)="loginAsModerator()"
+          [disabled]="isLoading"
+        >
+          🛡️ Moderator
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-outline demo-btn" 
+          (click)="loginAsUser()"
+          [disabled]="isLoading"
+        >
+          👤 Regular User
+        </button>
+      </div>
+      
+      <div class="demo-info">
+        <p><strong>Admin:</strong> Can manage all users and access all features</p>
+        <p><strong>Moderator:</strong> Can manage users but with limited permissions</p>
+        <p><strong>User:</strong> Can view dashboard but cannot manage other users</p>
+      </div>
+    </div>
+  </div>
+</div> 

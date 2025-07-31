@@ -1,0 +1,266 @@
+<div class="add-user-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">➕ Add New User</h1>
+      <p class="page-subtitle">
+        Create a new user account with appropriate role and permissions
+      </p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="cancel()">
+        ← Back to Users
+      </button>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Add User Form -->
+  <div class="form-section">
+    <div class="card">
+      <div class="card-header">
+        <h2>👤 User Information</h2>
+        <p>Fill in the details below to create a new user account</p>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form">
+          <div class="form-grid">
+            <!-- Username -->
+            <div class="form-group">
+              <label for="username" class="form-label required">Username</label>
+              <input
+                type="text"
+                id="username"
+                formControlName="username"
+                class="form-control"
+                [class.error]="getFieldError('username')"
+                placeholder="Enter username (letters, numbers, underscores only)"
+              />
+              <div class="field-hint">
+                Username must be unique and contain only letters, numbers, and underscores
+              </div>
+              <div class="error-message" *ngIf="getFieldError('username')">
+                {{ getFieldError('username') }}
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label for="email" class="form-label required">Email Address</label>
+              <input
+                type="email"
+                id="email"
+                formControlName="email"
+                class="form-control"
+                [class.error]="getFieldError('email')"
+                placeholder="Enter email address"
+              />
+              <div class="field-hint">
+                A valid email address for account notifications
+              </div>
+              <div class="error-message" *ngIf="getFieldError('email')">
+                {{ getFieldError('email') }}
+              </div>
+            </div>
+
+            <!-- First Name -->
+            <div class="form-group">
+              <label for="firstName" class="form-label required">First Name</label>
+              <input
+                type="text"
+                id="firstName"
+                formControlName="firstName"
+                class="form-control"
+                [class.error]="getFieldError('firstName')"
+                placeholder="Enter first name"
+              />
+              <div class="error-message" *ngIf="getFieldError('firstName')">
+                {{ getFieldError('firstName') }}
+              </div>
+            </div>
+
+            <!-- Last Name -->
+            <div class="form-group">
+              <label for="lastName" class="form-label required">Last Name</label>
+              <input
+                type="text"
+                id="lastName"
+                formControlName="lastName"
+                class="form-control"
+                [class.error]="getFieldError('lastName')"
+                placeholder="Enter last name"
+              />
+              <div class="error-message" *ngIf="getFieldError('lastName')">
+                {{ getFieldError('lastName') }}
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+              <label for="password" class="form-label required">Password</label>
+              <input
+                type="password"
+                id="password"
+                formControlName="password"
+                class="form-control"
+                [class.error]="getFieldError('password')"
+                placeholder="Enter password (minimum 6 characters)"
+              />
+              <div class="field-hint">
+                Password must be at least 6 characters long
+              </div>
+              <div class="error-message" *ngIf="getFieldError('password')">
+                {{ getFieldError('password') }}
+              </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+              <label for="confirmPassword" class="form-label required">Confirm Password</label>
+              <input
+                type="password"
+                id="confirmPassword"
+                formControlName="confirmPassword"
+                class="form-control"
+                [class.error]="getFieldError('confirmPassword')"
+                placeholder="Confirm password"
+              />
+              <div class="error-message" *ngIf="getFieldError('confirmPassword')">
+                {{ getFieldError('confirmPassword') }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Role Selection -->
+          <div class="role-section">
+            <h3 class="section-title">🔐 User Role & Permissions</h3>
+            <p class="section-subtitle">
+              Select the appropriate role for this user. This determines their access level and permissions.
+            </p>
+            
+            <div class="role-options">
+              <div 
+                *ngFor="let role of userRoles" 
+                class="role-option"
+                [class.selected]="userForm.get('role')?.value === role"
+                (click)="userForm.patchValue({ role: role })"
+              >
+                <div class="role-header">
+                  <input
+                    type="radio"
+                    [id]="'role-' + role"
+                    formControlName="role"
+                    [value]="role"
+                    class="role-radio"
+                  />
+                  <label [for]="'role-' + role" class="role-label">
+                    <span class="role-icon">
+                      {{ role === 'admin' ? '👑' : role === 'moderator' ? '🛡️' : '👤' }}
+                    </span>
+                    <span class="role-name">{{ getRoleDisplayName(role) }}</span>
+                  </label>
+                </div>
+                <div class="role-description">
+                  {{ getRoleDescription(role) }}
+                </div>
+                <div class="role-features">
+                  <ul>
+                    <li *ngIf="role === 'admin'">✅ Full system access</li>
+                    <li *ngIf="role === 'admin'">✅ Manage all users</li>
+                    <li *ngIf="role === 'admin'">✅ Delete users</li>
+                    <li *ngIf="role === 'admin'">✅ System administration</li>
+                    
+                    <li *ngIf="role === 'moderator'">✅ Manage users</li>
+                    <li *ngIf="role === 'moderator'">✅ Edit user profiles</li>
+                    <li *ngIf="role === 'moderator'">❌ Delete users</li>
+                    <li *ngIf="role === 'moderator'">❌ System administration</li>
+                    
+                    <li *ngIf="role === 'user'">✅ View dashboard</li>
+                    <li *ngIf="role === 'user'">✅ Edit own profile</li>
+                    <li *ngIf="role === 'user'">❌ Manage other users</li>
+                    <li *ngIf="role === 'user'">❌ Administrative access</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            
+            <div class="error-message" *ngIf="getFieldError('role')">
+              {{ getFieldError('role') }}
+            </div>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <button 
+              type="button" 
+              class="btn btn-outline" 
+              (click)="resetForm()"
+              [disabled]="isLoading"
+            >
+              🔄 Reset Form
+            </button>
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              (click)="cancel()"
+              [disabled]="isLoading"
+            >
+              Cancel
+            </button>
+            <button 
+              type="submit" 
+              class="btn btn-primary submit-btn"
+              [disabled]="isLoading || userForm.invalid"
+            >
+              <span *ngIf="!isLoading">
+                ➕ Create User
+              </span>
+              <span *ngIf="isLoading" class="loading-content">
+                <div class="spinner"></div>
+                Creating User...
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Summary -->
+  <div class="summary-section" *ngIf="userForm.value && userForm.get('username')?.value">
+    <div class="card">
+      <div class="card-header">
+        <h3>📋 Summary</h3>
+      </div>
+      <div class="card-body">
+        <div class="summary-grid">
+          <div class="summary-item">
+            <strong>Username:</strong>
+            <span>{{ userForm.get('username')?.value || 'Not set' }}</span>
+          </div>
+          <div class="summary-item">
+            <strong>Full Name:</strong>
+            <span>{{ userForm.get('firstName')?.value }} {{ userForm.get('lastName')?.value }}</span>
+          </div>
+          <div class="summary-item">
+            <strong>Email:</strong>
+            <span>{{ userForm.get('email')?.value || 'Not set' }}</span>
+          </div>
+          <div class="summary-item">
+            <strong>Role:</strong>
+            <span class="role-badge" [class]="'role-' + userForm.get('role')?.value">
+              {{ getRoleDisplayName(userForm.get('role')?.value) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

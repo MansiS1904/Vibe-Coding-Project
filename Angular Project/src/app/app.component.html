@@ -1,0 +1,9 @@
+<div class="app-container">
+  <app-navigation *ngIf="isLoggedIn"></app-navigation>
+  
+  <main class="main-content" [class.with-nav]="isLoggedIn">
+    <div class="container">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div> 
